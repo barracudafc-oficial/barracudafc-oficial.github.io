@@ -183,7 +183,16 @@ border-radius:99px;
 <a class="formativos-tile" href="/revista/formamos-campeones-para-la-vida/index.html"><img src="/revista/formamos-campeones-para-la-vida/ilustracion-1.webp" alt="Equipo unido antes del partido" loading="lazy"><span>¡Formamos campeones para el fútbol y para la vida!</span><strong class="formativos-number">Artículo N.º 6</strong></a>
 <a class="formativos-tile" href="/revista/el-futbol-tambien-tiene-nombre-de-mujer/"><img src="/revista/el-futbol-tambien-tiene-nombre-de-mujer/portada.webp" alt="El fútbol también tiene nombre de mujer" loading="lazy"><span>El fútbol también tiene nombre de mujer</span><strong class="formativos-number">Artículo N.º 7</strong></a>
 </div><div class="formativos-action"><a href="/articulos-formativos/index.html">Explorar todos los artículos →</a></div></div></section><section id="editoriales" class="section" aria-labelledby="bfc-editoriales-title">
-<style>#editoriales{max-width:1120px;margin:30px auto;padding:0 16px;box-sizing:border-box}#editoriales .formativos-mosaic{grid-template-rows:auto}#editoriales .formativos-tile{min-height:165px}@media(min-width:741px){#editoriales .formativos-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:740px){#editoriales .formativos-tile:nth-child(1){grid-column:span 1;min-height:170px}#editoriales .formativos-tile:nth-child(1) span{font-size:inherit}}@media(max-width:440px){#editoriales .formativos-mosaic{grid-template-columns:1fr}}</style><div class="formativos-panel">
+<style>
+#editoriales{max-width:1120px;margin:30px auto;padding:0 16px;box-sizing:border-box}
+#editoriales .formativos-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:165px}
+@media(max-width:740px){
+  #editoriales .formativos-mosaic{grid-auto-rows:170px}
+  #editoriales .formativos-tile:nth-child(n){grid-column:span 1;min-height:0}
+  #editoriales .formativos-tile:nth-child(1) span{font-size:clamp(12px,1.5vw,16px)}
+}
+@media(max-width:440px){#editoriales .formativos-mosaic{grid-template-columns:1fr}}
+</style><div class="formativos-panel">
 <div class="formativos-heading"><span class="kicker" data-ed="kicker">REVISTA DIGITAL BARRACUDA F.C.</span><h2 id="bfc-editoriales-title" data-ed="heading">Editoriales</h2><p class="bfc-ed-desc" data-ed="description">Ideas, análisis y propuestas para fortalecer el fútbol ecuatoriano desde sus raíces.</p></div>
 <div class="formativos-mosaic">
 <a class="formativos-tile" href="/editoriales/editorial-001/"><img src="/editoriales/editorial-001/assets/estadio-editorial.png" alt="" loading="lazy"><span>El fútbol ecuatoriano necesita mirar hacia sus raíces</span><strong class="formativos-number">Editorial N.º 001</strong></a>
