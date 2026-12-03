@@ -1,5 +1,5 @@
 (() => {
-  const languages = {es:"Español", en:"English", pt:"Português", fr:"Français", de:"Deutsch", it:"Italiano"};
+  const languages = {es:"Español", en:"English", pt:"Português", fr:"Français", de:"Deutsch", it:"Italiano", "zh-CN":"简体中文", ja:"日本語", ru:"Русский"};
   const isLanguage = code => Object.hasOwn(languages, code || "");
   const storageKey = "barracuda-lang";
   const parameter = new URL(location.href).searchParams.get("lang");
@@ -12,9 +12,9 @@
   const copy = pack ? JSON.parse(pack.textContent) : {};
   const originals = new WeakMap();
   const attributeNames = ["alt", "aria-label", "placeholder", "title"];
-  const languageLabels = {es:"Idioma", en:"Language", pt:"Idioma", fr:"Langue", de:"Sprache", it:"Lingua"};
+  const languageLabels = {es:"Idioma", en:"Language", pt:"Idioma", fr:"Langue", de:"Sprache", it:"Lingua", "zh-CN":"语言", ja:"言語", ru:"Язык"};
   let selector = [...document.querySelectorAll("select")].find(select =>
-    Object.keys(languages).every(code => [...select.options].some(option => option.value === code)));
+    ["es","en","pt","fr","de","it"].every(code => [...select.options].some(option => option.value === code)));
   const editorialButtons = document.getElementById("langs");
   const hasButtons = Boolean(editorialButtons?.querySelector("#btn-es"));
   let standalone = false;
@@ -38,8 +38,8 @@
     document.body.prepend(wrapper);
   }
 
-  const baseline = document.documentElement.lang.slice(0, 2);
-  const routeLanguage = location.pathname.match(/\/(?:index-)?(es|en|pt|fr|de|it)\.html$/)?.[1];
+  const baseline = validLanguage(document.documentElement.lang) || document.documentElement.lang.slice(0, 2);
+  const routeLanguage = location.pathname.match(/\/(?:index-)?(es|en|pt|fr|de|it|zh-CN|ja|ru)\.html$/)?.[1];
   let language = routeLanguage || validLanguage(parameter) || getSaved() || validLanguage(baseline) || "es";
 
   function translate(owner, key, value) {
@@ -121,7 +121,7 @@
     if (!href || href.startsWith("#") || link.hasAttribute("download")) return;
     const url = new URL(link.href);
     if (url.origin !== location.origin || !/\/(?:[^/]+\.html)?$/.test(url.pathname) ||
-        /\/(?:index-)?(?:es|en|pt|fr|de|it)\.html$/.test(url.pathname)) return;
+        /\/(?:index-)?(?:es|en|pt|fr|de|it|zh-CN|ja|ru)\.html$/.test(url.pathname)) return;
     url.searchParams.set("lang", language);
     link.href = url.href;
   }, true);
