@@ -1,6 +1,10 @@
 (() => {
   const languages = {es:"Español", en:"English", pt:"Português", fr:"Français", de:"Deutsch", it:"Italiano", "zh-CN":"简体中文", ja:"日本語", ru:"Русский"};
-  const isLanguage = code => Object.hasOwn(languages, code || "");
+  // New languages are enabled per page only after its complete content and controls are reviewed.
+  const originalLanguages = ["es","en","pt","fr","de","it"];
+  const reviewedLanguages = (document.documentElement.dataset.bfcReadyLanguages || "").split(/\s+/);
+  const enabledLanguages = Object.keys(languages).filter(code => originalLanguages.includes(code) || reviewedLanguages.includes(code));
+  const isLanguage = code => enabledLanguages.includes(code || "");
   const storageKey = "barracuda-lang";
   const parameter = new URL(location.href).searchParams.get("lang");
   const validLanguage = code => isLanguage(code) ? code : null;
@@ -14,7 +18,7 @@
   const attributeNames = ["alt", "aria-label", "placeholder", "title"];
   const languageLabels = {es:"Idioma", en:"Language", pt:"Idioma", fr:"Langue", de:"Sprache", it:"Lingua", "zh-CN":"语言", ja:"言語", ru:"Язык"};
   let selector = [...document.querySelectorAll("select")].find(select =>
-    ["es","en","pt","fr","de","it"].every(code => [...select.options].some(option => option.value === code)));
+    originalLanguages.every(code => [...select.options].some(option => option.value === code)));
   const editorialButtons = document.getElementById("langs");
   const hasButtons = Boolean(editorialButtons?.querySelector("#btn-es"));
   let standalone = false;
@@ -30,8 +34,8 @@
     title.textContent = "Idioma";
     selector = document.createElement("select");
     selector.style.cssText = "font:inherit;margin-inline-start:.55rem;padding:.25rem;color:#29152b;background:white";
-    for (const [code, name] of Object.entries(languages)) {
-      selector.add(new Option(name, code));
+    for (const code of enabledLanguages) {
+      selector.add(new Option(languages[code], code));
     }
     label.append(title, selector);
     wrapper.append(label);
@@ -40,7 +44,7 @@
 
   const baseline = validLanguage(document.documentElement.lang) || document.documentElement.lang.slice(0, 2);
   const routeLanguage = location.pathname.match(/\/(?:index-)?(es|en|pt|fr|de|it|zh-CN|ja|ru)\.html$/)?.[1];
-  let language = routeLanguage || validLanguage(parameter) || getSaved() || validLanguage(baseline) || "es";
+  let language = validLanguage(routeLanguage) || validLanguage(parameter) || getSaved() || validLanguage(baseline) || "es";
 
   function translate(owner, key, value) {
     let values = originals.get(owner);
