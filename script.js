@@ -8,4 +8,38 @@ it:{navHome:'Home',navClub:'Il club',navBoard:'Direttivo',navCity:'Città dello 
 const magazineTranslations={"es":["HISTORIA E IDENTIDAD · BARRACUDA F.C.","Barracuda F.C.: mucho más que fútbol","Conoce nuestros orígenes en Salinas, la evolución de nuestros primeros uniformes, el compromiso con la formación de niños y jóvenes y nuestra visión de futuro.","Explorar revista digital →"],"en":["HISTORY AND IDENTITY · BARRACUDA F.C.","Barracuda F.C.: much more than football","Discover our origins in Salinas, our early kits, commitment to young people and vision for the future.","Explore digital magazine →"],"pt":["HISTÓRIA E IDENTIDADE · BARRACUDA F.C.","Barracuda F.C.: muito mais que futebol","Conheça nossas origens em Salinas, os primeiros uniformes, a formação dos jovens e nossa visão de futuro.","Explorar revista digital →"],"fr":["HISTOIRE ET IDENTITÉ · BARRACUDA F.C.","Barracuda F.C. : bien plus que du football","Découvrez nos origines à Salinas, nos premiers maillots, notre engagement pour les jeunes et notre vision d'avenir.","Découvrir le magazine →"],"de":["GESCHICHTE UND IDENTITÄT · BARRACUDA F.C.","Barracuda F.C.: viel mehr als Fußball","Entdecken Sie unsere Anfänge in Salinas, unsere ersten Trikots, die Jugendarbeit und unsere Zukunftsvision.","Digitalmagazin entdecken →"],"it":["STORIA E IDENTITÀ · BARRACUDA F.C.","Barracuda F.C.: molto più che calcio","Scopri le nostre origini a Salinas, le prime divise, l'impegno per i giovani e la nostra visione futura.","Esplora la rivista digitale →"]};for(const [lang,items] of Object.entries(magazineTranslations)){Object.assign(translations[lang],{magCategory:items[0],magHeadline:items[1],magDesc:items[2],magButton:items[3]});}
 const readArticleLabels={es:'Leer el artículo completo →',en:'Read the full article →',pt:'Ler o artigo completo →',fr:'Lire l’article complet →',de:'Vollständigen Artikel lesen →',it:'Leggi l’articolo completo →'};for(const [lang,label] of Object.entries(readArticleLabels))translations[lang].magRead=label;
 // Missing translations in secondary languages fall back to English to avoid empty content.
-const fallback=translations.en;function setLang(lang){const dict=translations[lang]||translations.es;document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>{const key=el.dataset.i;el.innerHTML=dict[key]??fallback[key]??translations.es[key]??''});document.querySelector('#lang').value=lang;try{localStorage.setItem('barracuda-lang',lang)}catch(e){}}let initial='es';try{initial=localStorage.getItem('barracuda-lang')||navigator.language.slice(0,2)}catch(e){}if(!translations[initial])initial='es';setLang(initial);document.querySelector('#lang').addEventListener('change',e=>setLang(e.target.value));document.querySelector('#year').textContent=new Date().getFullYear();const toggle=document.querySelector('#menuToggle'),nav=document.querySelector('#nav');toggle.addEventListener('click',()=>{nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(nav.classList.contains('open')))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
+const fallback=translations.en;
+const homePicker=document.querySelector('#lang');
+const additionalHomeLocales=(document.documentElement.dataset.bfcHomeLocales || '').split(/\s+/).filter(Boolean);
+const supportsHomeLanguage=code=>Object.hasOwn(translations,code || '') || additionalHomeLocales.includes(code);
+function setLang(lang){
+  const dict=translations[lang] || translations.es;
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const key=el.dataset.i;
+    // The common translator takes these Spanish source strings for the new locales.
+    el.innerHTML=dict[key]??fallback[key]??translations.es[key]??'';
+  });
+  homePicker.value=lang;
+  if (!additionalHomeLocales.length) {
+    try{localStorage.setItem('barracuda-lang',lang)}catch(e){}
+  }
+}
+let initial='es';
+if(additionalHomeLocales.length){
+  const query=new URLSearchParams(location.search).get('lang');
+  let saved=null;
+  try{saved=localStorage.getItem('barracuda-lang')}catch(e){}
+  const browser=navigator.language || '';
+  initial=[query,saved,browser,browser.split('-')[0]].find(supportsHomeLanguage) || 'es';
+  homePicker.value=initial;
+  homePicker.addEventListener('change',e=>setLang(e.target.value));
+  // Update other legacy widgets too; all attach to the same native select.
+  homePicker.dispatchEvent(new Event('change',{bubbles:true}));
+}else{
+  try{initial=localStorage.getItem('barracuda-lang')||navigator.language.slice(0,2)}catch(e){}
+  if(!translations[initial])initial='es';
+  setLang(initial);
+  homePicker.addEventListener('change',e=>setLang(e.target.value));
+}
+document.querySelector('#year').textContent=new Date().getFullYear();const toggle=document.querySelector('#menuToggle'),nav=document.querySelector('#nav');toggle.addEventListener('click',()=>{nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(nav.classList.contains('open')))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
