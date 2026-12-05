@@ -7,9 +7,10 @@
   const isLanguage = code => enabledLanguages.includes(code || "");
   const storageKey = "barracuda-lang";
   const parameter = new URL(location.href).searchParams.get("lang");
+  const knownLanguage = code => Object.hasOwn(languages, code || "") ? code : null;
   const validLanguage = code => isLanguage(code) ? code : null;
   const getSaved = () => {
-    try { return validLanguage(localStorage.getItem(storageKey)); }
+    try { return knownLanguage(localStorage.getItem(storageKey)); }
     catch { return null; }
   };
   const pack = document.getElementById("bfc-i18n-copy");
@@ -44,7 +45,9 @@
 
   const baseline = validLanguage(document.documentElement.lang) || document.documentElement.lang.slice(0, 2);
   const routeLanguage = location.pathname.match(/\/(?:index-)?(es|en|pt|fr|de|it|zh-CN|ja|ru)\.html$/)?.[1];
-  let language = validLanguage(routeLanguage) || validLanguage(parameter) || getSaved() || validLanguage(baseline) || "es";
+  // Keep the visitor's preference separate from the language a page can render.
+  let preferredLanguage = knownLanguage(routeLanguage) || knownLanguage(parameter) || getSaved() || validLanguage(baseline) || "es";
+  let language = validLanguage(preferredLanguage) || validLanguage(baseline) || "es";
 
   function translate(owner, key, value) {
     let values = originals.get(owner);
@@ -88,28 +91,38 @@
     }
     const title = translate(document, "title", document.title);
     if (title !== document.title) document.title = title;
+    const description = document.querySelector('meta[name="description"]');
+    if (description?.content) description.content = translate(description, "content", description.content);
   }
 
-  function select(code, writeURL) {
-    language = validLanguage(code) || "es";
-    document.documentElement.lang = language;
-    try { localStorage.setItem(storageKey, language); }
-    catch { /* The URL still carries the preference. */ }
-    if (writeURL) {
+  function select(code, explicitChange) {
+    if (explicitChange) {
+      if (!isLanguage(code)) return;
+      preferredLanguage = code;
       const url = new URL(location.href);
-      url.searchParams.set("lang", language);
+      url.searchParams.set("lang", preferredLanguage);
       history.replaceState(history.state, "", url);
     }
+    language = validLanguage(preferredLanguage) || validLanguage(baseline) || "es";
+    document.documentElement.lang = language;
+    try { localStorage.setItem(storageKey, preferredLanguage); }
+    catch { /* Links still carry the preference. */ }
     const label = document.getElementById("bfc-language-label");
     if (label) label.textContent = languageLabels[language];
     renderCopy();
   }
 
   if (selector) {
-    selector.addEventListener("change", () => queueMicrotask(() => select(selector.value, true)));
+    for (const code of enabledLanguages) {
+      if (![...selector.options].some(option => option.value === code)) selector.add(new Option(languages[code], code));
+    }
     const initialSelection = selector.value;
     selector.value = language;
     if (!standalone && (initialSelection !== language || baseline !== language)) selector.dispatchEvent(new Event("change", {bubbles:true}));
+    selector.addEventListener("change", () => {
+      const chosen = selector.value;
+      queueMicrotask(() => select(chosen, true));
+    });
   } else if (hasButtons) {
     editorialButtons.querySelector("#btn-" + language)?.click();
     editorialButtons.addEventListener("click", event => {
@@ -126,7 +139,7 @@
     const url = new URL(link.href);
     if (url.origin !== location.origin || !/\/(?:[^/]+\.html)?$/.test(url.pathname) ||
         /\/(?:index-)?(?:es|en|pt|fr|de|it|zh-CN|ja|ru)\.html$/.test(url.pathname)) return;
-    url.searchParams.set("lang", language);
+    url.searchParams.set("lang", preferredLanguage);
     link.href = url.href;
   }, true);
 })();
