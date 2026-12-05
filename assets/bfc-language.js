@@ -24,6 +24,45 @@
   const hasButtons = Boolean(editorialButtons?.querySelector("#btn-es"));
   let standalone = false;
 
+  // The magazine keeps legacy page renderers but gives readers one language control.
+  if (document.documentElement.hasAttribute("data-bfc-unified-selector") && !hasButtons) {
+    const previous = selector;
+    const previousParent = previous?.parentElement;
+    const associated = previous?.id ? [...document.querySelectorAll("label")].filter(label => label.htmlFor === previous.id) : [];
+    if (!selector) {
+      standalone = true;
+      selector = document.createElement("select");
+      selector.id = "bfc-language-select";
+    }
+    const onlyPicker = previousParent && /^(DIV|LABEL|SPAN)$/.test(previousParent.tagName) &&
+      [...previousParent.children].every(child => child === previous || associated.includes(child)) &&
+      ![...previousParent.childNodes].some(node => node.nodeType === 3 && node.textContent.trim());
+    for (const label of associated) label.setAttribute("data-bfc-retired-language-ui", "");
+    if (onlyPicker) previousParent.setAttribute("data-bfc-retired-language-ui", "");
+    const wrapper = document.createElement("div");
+    wrapper.className = "bfc-article-language";
+    wrapper.setAttribute("data-bfc-language-control", "");
+    const label = document.createElement("label");
+    label.className = "bfc-article-language__inner";
+    const title = document.createElement("span");
+    title.id = "bfc-language-label";
+    title.textContent = languageLabels.es;
+    selector.classList.add("bfc-article-language__select");
+    selector.setAttribute("aria-labelledby", title.id);
+    const initialValue = selector.value;
+    const existing = new Map([...selector.options].map(option => [option.value, option]));
+    selector.replaceChildren(...enabledLanguages.map(code => {
+      const option = existing.get(code) || new Option(languages[code], code);
+      option.textContent = languages[code];
+      option.lang = code;
+      return option;
+    }));
+    if (enabledLanguages.includes(initialValue)) selector.value = initialValue;
+    label.append(title, selector);
+    wrapper.append(label);
+    document.body.prepend(wrapper);
+  }
+
   if (!selector && !hasButtons) {
     standalone = true;
     const wrapper = document.createElement("div");

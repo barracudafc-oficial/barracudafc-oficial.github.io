@@ -1,0 +1,35 @@
+/* Shared locale control for the Barracuda Digital Magazine. */
+[data-bfc-retired-language-ui] { display: none !important; }
+body > .bfc-article-language {
+  display: block;
+  background: #29152b;
+  color: #fffaf2;
+  border-bottom: 2px solid #c69a49;
+  padding: .45rem clamp(.75rem, 3vw, 1.5rem);
+}
+.bfc-article-language > .bfc-article-language__inner {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  margin: 0 auto;
+  max-width: 1100px;
+  font: 650 .95rem/1.25 system-ui, sans-serif;
+}
+.bfc-article-language .bfc-article-language__select {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: .4rem .65rem !important;
+  min-height: 44px;
+  min-width: 9.5rem;
+  max-width: 100%;
+  color: #29152b !important;
+  background: #fffaf2 !important;
+  border: 1px solid #c69a49 !important;
+  border-radius: .45rem !important;
+  font: 500 1rem/1.25 system-ui, sans-serif !important;
+}
+.bfc-article-language select:focus-visible { outline: 2px solid #f5ce72; outline-offset: 2px; }
+@media print { body > .bfc-article-language { display: none !important; } }
